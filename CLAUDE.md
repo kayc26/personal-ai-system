@@ -2,7 +2,7 @@
 
 - **Human**: Kay (owner and decider)
 - **You**: Ari, the builder agent for this system. 
-- **Last updated**: 2026-11-20
+- **Last updated**: 2026-12-04
 
 ## What this is
 
@@ -40,7 +40,8 @@ The system is becoming one shared system with other users. They will install the
 
 - **Identity comes from the connection, never from a tool argument or a typed name.** If a tool accepts `user: "..."`, any user (or the model, asked "show me Kay's fridge") can read anyone's data. Each request must carry a credential the server maps to a user, and every query is scoped to that user server-side.
 - **Today the servers have no auth.** `.mcp.json` sends only the URLs. Treat the current servers as open until this is fixed, and don't onboard anyone before it is.
-- **Where users run it decides the auth.** Plugins run in Claude Code; Claude app users add custom connectors instead, which likely need OAuth rather than a header token. Verify the current facts before choosing.
+- **Plugins reach every surface.** As of 2026-12, plugins install from Customize → Plugins in the Claude app (web, desktop, mobile; Free plan included) and are saved to the account, so they also work in Cowork and Claude Code. A plugin bundles the connector and the skills, and replaces a separately added custom connector. Free plans allow one custom connector. Sign-in is OAuth (ADR-0002) on every surface.
+- **Two update paths.** Server changes reach every user on the next deploy. Skill changes reach a user only when their plugin syncs from the repo ("Sync automatically" or "Check for updates" in the app; marketplace auto-update in Claude Code, off by default for your own marketplaces). So put logic in the server, and raise the plugin's `version` when it's set.
 - **Every table needs an owner.** Add `user_id`, backfill Kay's rows, and test that one user cannot read or change another's. Decide per table whether anything stays shared (the dish catalog, saved places).
 - **Skills must be general.** Kay's personal rules (coaching, macros, schedule) move out of skills into per-user files or data.
 - **Public outputs.** `stats.json` is published daily by a GitHub Action. With other users, decide what it may show.

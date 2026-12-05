@@ -1,7 +1,7 @@
 # ADR-0004: Kitchen plans: the recipe box is a paid add-on
 
 - **Date**: 2026-12-04
-- **Iteration**: 1
+- **Iteration**: 2
 - **Status**: Draft
 - **Deciders**: Kay (decides), Ari (Claude Opus 5.5, recommends)
 - **Relates to**: [ADR-0002](0002-oauth-through-neon-auth.md) (sign-in), [ADR-0003](0003-kitchen-multi-user-data-model.md) (data model)
@@ -28,7 +28,7 @@
 5. **Payment starts by hand.** A user pays Kay outside the system, and Kay sets their plan with a script. The server stores no payment details.
 6. **A plan is not a role.** It only decides which tools a user sees. ADR-0003's "no roles or admin users" still holds: nobody gets extra powers over other users' data.
 
-Do not build: Stripe or any payment handling, prices, trials, more plans than these two, gating inventory tools, roles or admins, moving the allowlist into the database (QST-ACCESS-LIST), households (QST-HOUSEHOLDS).
+Do not build: Stripe or any payment handling, prices, trials, more plans than these two, gating inventory tools, roles or admins, moving the allowlist into the database (QST-ACCESS-LIST), households (QST-HOUSEHOLDS), packaging kitchen as a plugin (QST-PLUGIN-SPLIT).
 
 ---
 
@@ -72,6 +72,25 @@ Confidence: 0.65, because users will join faster than expected if a roommate bri
 
 ---
 
+### QST-PLUGIN-SPLIT: When kitchen becomes a plugin, how do the skills follow the plans?
+- Status: unanswered
+- Why asking: the server hides recipe tools from free users (decision 3), but a plugin's skills reach everyone who installs it. In one combined plugin, free users would load the recipe skills' descriptions in every chat, and those skills point at tools they don't have, so Claude may try a recipe action and fail. Plugins now install in the Claude app on every plan, so free users will hit this, not just Claude Code users.
+- Need: pick a letter (or override — any shape answers)
+
+Options:
+- **A — Two plugins**: `kitchen` (the connector and the inventory skills) for everyone, and `kitchen-recipes` (the recipe skills) for users on the recipes plan. Both use the same server. Free users install one; paying users install both. Installing `kitchen-recipes` unlocks nothing, since the server still checks the plan.
+- **B — One plugin, skills that check**: one `kitchen` plugin with every skill. Each recipe skill starts with "if the recipe tools aren't available, say the recipe box is a paid plan and stop." One install for everyone, but free users still load the recipe skills' descriptions.
+- **C — One plugin, decide later**: package everything together now and revisit when a free user complains.
+
+**Recommendation**: (by Ari, Claude Opus 5.5, 2026-12-04)
+**A — Two plugins.** Rationale: it matches the plans one to one, so a free user's Claude carries nothing from the recipe box, which is the token cost decision 3 exists to avoid. Upgrading is one extra install, and the server stays the only place a plan is enforced.
+Confidence: 0.7, because two installs is more for a paying user to get right, and skill descriptions are short, so B's cost is small. If wrong: if paying users forget the second plugin or find two installs confusing, B.
+
+**ANS:** (by Kay)
+[Fill this in]
+
+---
+
 ## Iterations
 
 ### Iteration 1 — 2026-12-04
@@ -79,3 +98,9 @@ Confidence: 0.65, because users will join faster than expected if a roommate bri
 - **Contributors**: Kay, Ari (Claude Opus 5.5).
 - **Changes**: first draft. Decisions 1–6 were agreed in chat. Two questions remain open.
 - **Outcome**: Draft. Prompt #16 gains a plans step.
+
+### Iteration 2 — 2026-12-04
+- **Trigger**: plugins now install in the Claude app on every plan, so free users will get kitchen's skills through a plugin.
+- **Contributors**: Kay, Ari (Claude Opus 5.5).
+- **Changes**: new question QST-PLUGIN-SPLIT. Do-not-build adds packaging.
+- **Outcome**: Draft. Three questions open.
