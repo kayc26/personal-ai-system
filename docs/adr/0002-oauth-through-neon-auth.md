@@ -1,7 +1,7 @@
 # ADR-0002: OAuth through Neon Auth on all three servers
 
 - **Date**: 2026-11-20
-- **Iteration**: 3
+- **Iteration**: 4
 - **Status**: Draft
 - **Deciders**: Kay (decides), Ari (Claude Opus 5.5, recommends)
 - **Source**: [seed-2026-11-20-separating-the-system](seed-2026-11-20-separating-the-system.md)
@@ -37,7 +37,7 @@
 6. **food-journal's upload endpoint keeps `IMPORT_TOKEN`.** It isn't an MCP route.
 7. **Each server serves its own `/login` and `/consent` pages** on its Render URL, added as a trusted domain on its issuer (QST-PAGES-HOST: A). The pages use Neon's browser client, `@neon/auth`, not hand-written calls (step 0).
 8. **Sign in with a code sent by email** (Neon's email OTP). No Google, and no passwords (QST-SIGNIN-AFTER-SPIKE: B, which supersedes QST-SIGNIN-METHOD). Codes come from Neon's shared sender to start; switch to our own email provider if codes go missing or land in spam (QST-EMAIL-SENDER: A).
-9. **Two locks on who may use a server** (QST-WHO-MAY-SIGN-UP: C): an allowlist of user ids per server in an env var, checked in code and covered by tests (the guarantee), and sign-ups closed in Neon with `disable_sign_up` once the allowed people have registered (reduces junk accounts; step 0 confirmed it works for email sign-ups).
+9. **Two locks on who may use a server** (QST-WHO-MAY-SIGN-UP: C): an allowlist of user ids per server in an env var, checked in code and covered by tests (the guarantee), and sign-ups closed in Neon with `disable_sign_up` once the allowed people have registered (reduces junk accounts; step 0 confirmed it works for email sign-ups). For kitchen, the allowlist moves from the env var into a `members` table in prompt #16 ([ADR-0004](0004-kitchen-plans-and-paid-recipe-box.md) decision 2); it is still checked in code on every request.
 
 ### Step 0, before the first build prompt (done 2026-11-20)
 Because the earlier attempt's failure is unknown (QST-PRIOR-ATTEMPT: B), step 0 is the test, and a failure stops the work and comes back here. Results are under Context. Google sign-in failed in the iPhone app and came back here as QST-SIGNIN-AFTER-SPIKE.
@@ -180,3 +180,9 @@ a
 - **Contributors**: Kay, Ari (Claude Opus 5.5, in the kitchen-inventory session).
 - **Changes**: Context gains the step-0 results. Decision 7 requires `@neon/auth` in the pages. Decision 8 changes from Google to an emailed code. Decision 9 confirms `disable_sign_up` works for email sign-ups. QST-SIGNIN-METHOD is superseded by QST-SIGNIN-AFTER-SPIKE (Kay: B, given in the session). New QST-EMAIL-SENDER.
 - **Outcome**: Draft. Kay answered QST-EMAIL-SENDER (A); no open questions remain. The next step is the kitchen build prompt, written from the step-0 report.
+
+### Iteration 4 — 2026-12-04
+- **Trigger**: ADR-0004 QST-ACCESS-LIST (A).
+- **Contributors**: Kay, Ari (Claude Opus 5.5).
+- **Changes**: decision 9 notes that kitchen's allowlist moves into the database (ADR-0004 decision 2).
+- **Outcome**: Draft. No open questions.

@@ -1,7 +1,7 @@
 # ADR-0003: Kitchen multi-user data model
 
 - **Date**: 2026-11-20
-- **Iteration**: 3
+- **Iteration**: 4
 - **Status**: Draft
 - **Deciders**: Kay (decides), Ari (Claude Opus 5.5, recommends)
 - **Source**: [seed-2026-11-20-separating-the-system](seed-2026-11-20-separating-the-system.md)
@@ -21,7 +21,7 @@ From the current repo (iteration 1 missed these): the decision "One profile per 
 
 ## Decision
 
-1. **One deployment = one household.** Everyone allowed on the server shares one inventory. No households table.
+1. **One deployment = one household.** Everyone allowed on the server shares one inventory. No households table. *To be superseded by [ADR-0004](0004-kitchen-plans-and-paid-recipe-box.md) decision 7 (households in one deployment) when the households prompt ships.*
 2. **Inventory is shared.** No owner on items. Every allowed user can add, use, and remove anything.
 3. **Recipes and home cooks are per person.** Saved recipes, the "this week" list, and home cooks get a `user_id`. Writes are scoped to the signed-in user server-side.
 4. **Roommates can read each other's recipes** (QST-RECIPE-VISIBILITY: B). By default each person sees their own; asking for a roommate's ("what's on Mia's list?") is a read. Only the owner can change, queue, or delete a recipe.
@@ -112,3 +112,9 @@ b
 - **Contributors**: Kay, Ari (Claude Opus 5.5).
 - **Changes**: Decision 7: every profile, Kay's included, lives on the kitchen server; coach-training depends on the kitchen connector for it.
 - **Outcome**: Draft. No open questions remain.
+
+### Iteration 4 — 2026-12-04
+- **Trigger**: ADR-0004 QST-HOUSEHOLDS (B).
+- **Contributors**: Kay, Ari (Claude Opus 5.5).
+- **Changes**: decision 1 points to ADR-0004 decision 7, which replaces it once households are built. Until then it holds.
+- **Outcome**: unchanged otherwise.
